@@ -188,23 +188,3 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 })
 
 vim.keymap.set("n", "<leader>ts", toggle_scratch(), { desc = "Toggle scratch buffer" })
-
--- ---------------------------------------------------------- --
---                         Treesitter                         --
--- ---------------------------------------------------------- --
-
-vim.keymap.set({ "n", "x", "o" }, "<C-Space>", function()
-	if vim.treesitter.get_parser(nil, nil, { error = false }) then
-		require("vim.treesitter._select").select_parent(vim.v.count1)
-	else
-		vim.lsp.buf.selection_range(vim.v.count1)
-	end
-end, { desc = "Increment Selection" })
-
-vim.keymap.set({ "n", "x", "o" }, "<BS>", function()
-	if vim.treesitter.get_parser(nil, nil, { error = false }) then
-		require("vim.treesitter._select").select_child(vim.v.count1)
-	else
-		vim.lsp.buf.selection_range(-vim.v.count1)
-	end
-end, { desc = "Decrement Selection" })
