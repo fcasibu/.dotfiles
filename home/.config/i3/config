@@ -47,7 +47,7 @@ exec --no-startup-id vmware-user
 # Flat mouse acceleration for consistent input latency
 exec_always --no-startup-id bash -c 'for id in $(xinput list --id-only); do xinput set-prop $id "libinput Accel Profile Enabled" 0 1 0 2>/dev/null; png'
 
-exec --no-startup-id feh --bg-fill $HOME/.local/share/wallpapers/current.jpeg
+exec --no-startup-id feh --bg-fill $HOME/.local/share/wallpapers/current.png
 
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id $HOME/.config/polybar/launch.sh
