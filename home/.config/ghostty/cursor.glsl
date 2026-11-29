@@ -1,6 +1,6 @@
 // https://github.com/Crackerfracks/Synesthaxia.glsl/blob/main/cursor_synesthaxia(tweened).glsl
 /* ───── Tunables ──────────────────────────────────────────────────────── */
-const float DURATION       = 0.15;   // Smear tween time (seconds)
+const float DURATION       = 0.05;   // Smear tween time (seconds)
 const float TRAIL_OPACITY  = 0.55;   // Max opacity of the smear trail
 const float CURVE_STRENGTH = 0.00;   // -: concave  +: convex
 const float EDGE_SOFT      = 0.0015; // Trail AA width in NDC units
@@ -85,29 +85,48 @@ void pickEdge(vec4 r, vec2 dir, bool leading, out vec2 aPx, out vec2 bPx) {
 
 /* Custom SDF + color per Neovim cursor style */
 void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 color) {
+  sd = 1e5; // unknown style renders nothing
+
+  const float SHIFT_PX = 2.5;
+
   if (style == CURSORSTYLE_BLOCK) {
-    vec2 ap = abs(p);
-    float minHalf = min(halfSize.x, halfSize.y);
+    p.x += SHIFT_PX; // slightly shift to the left
+    float thickness = clamp(min(halfSize.x, halfSize.y) * 0.5, 4.0, 12.0);
+    float r = min(1.0, thickness * 0.5);
 
-    float thickness = clamp(minHalf * 0.2, 1.5, 2.5);
-    float cornerLen = clamp(minHalf * 0.8, thickness + 2.0, 10.0);
-
-    float outer = max(ap.x - halfSize.x, ap.y - halfSize.y);
-    float inner = max(ap.x - (halfSize.x - thickness), ap.y - (halfSize.y - thickness));
-    float frame = max(outer, -inner);
-
-    vec2 c = ap - (halfSize - cornerLen);
-    float corners = -min(c.x, c.y);
-
-    sd = max(frame, corners);
+    float vBar = sdRoundedBox(
+        p - vec2(-halfSize.x + thickness * 0.5, 0.0),
+        vec2(thickness * 0.5, halfSize.y),
+        r
+    );
+    float hBar = sdRoundedBox(
+        p - vec2(0.0, -halfSize.y + thickness * 0.5),
+        vec2(halfSize.x, thickness * 0.5),
+        r
+    );
+    sd = min(vBar, hBar);
   } else if (style == CURSORSTYLE_BAR) {
     vec2 b = vec2(max(halfSize.x, 1.75), halfSize.y);
     sd = sdRoundedBox(p, b, min(b.x, b.y));
   } else if (style == CURSORSTYLE_UNDERLINE) {
-    float lift = max(0.0, 3.0 - abs(p.x) * 0.45);
-    vec2 cp = vec2(p.x, p.y - lift * 0.5);
-    vec2 b = vec2(halfSize.x, max(halfSize.y, 1.5) + lift * 0.5);
-    sd = sdRoundedBox(cp, b, 1.0);
+    p.x -= SHIFT_PX; // slightly shift to teh right
+    float thickness = clamp(min(halfSize.x, halfSize.y) * 0.5, 4.0, 12.0);
+    float r = min(1.0, thickness * 0.5);
+
+    float totalHeight = max(halfSize.x, halfSize.y) * 4.3;
+    float bottomY = -totalHeight * 0.2;
+
+    float vBar = sdRoundedBox(
+        p - vec2(halfSize.x - thickness * 0.5, bottomY + totalHeight * 0.5),
+        vec2(thickness * 0.5, totalHeight * 0.5),
+        r
+    );
+    float hBar = sdRoundedBox(
+        p - vec2(0.0, bottomY + thickness * 0.5),
+        vec2(halfSize.x, thickness * 0.5),
+        r
+    );
+    sd = min(vBar, hBar);
   }
 
   color = sRGBToLinear(vec3(0.851, 0.627, 0.357));
