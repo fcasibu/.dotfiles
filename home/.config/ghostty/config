@@ -2,12 +2,11 @@
 command = /bin/zsh -l -c "tmux new-session -A -s main"
 
 # ── Font ─────────────────────────────────────────────────────────────
-font-family = FiraCode Nerd Font Mono
-font-size = 14
+font-family = OpenMono Nerd
+font-size = 16
 
 font-style-italic = Regular
 font-style-bold-italic = Bold
-font-feature = feat
 
 adjust-cell-height = 2
 

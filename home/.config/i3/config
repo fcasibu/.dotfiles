@@ -52,6 +52,9 @@ exec --no-startup-id feh --bg-fill $HOME/.local/share/wallpapers/current.png
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id $HOME/.config/polybar/launch.sh
 
+exec --no-startup-id xrandr --newmode "2560x1440_60.00" 312.25 2560 2752 3024 3488 1440 1443 1448 1493 -hsync +vsync && xrandr --addmode Virtual-1 "2560x1440_60.00" && xrandr --output Virtual-1 --mode "2560x1440_60.00" --scale 1x1
+exec --no-startup-id xrandr --output Virtual-1 --mode 2560x1440 --scale 1x1
+
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
 

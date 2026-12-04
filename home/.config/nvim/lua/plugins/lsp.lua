@@ -57,7 +57,7 @@ return {
 					},
 				},
 			},
-			inlay_hints = { enabled = true, exclude = {} },
+			inlay_hints = { enabled = false, exclude = {} },
 			codelens = { enabled = false },
 			folds = { enabled = false },
 

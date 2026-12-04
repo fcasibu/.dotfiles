@@ -4,8 +4,8 @@ const float DURATION       = 0.05;   // Smear tween time (seconds)
 const float TRAIL_OPACITY  = 0.55;   // Max opacity of the smear trail
 const float CURVE_STRENGTH = 0.00;   // -: concave  +: convex
 const float EDGE_SOFT      = 0.0015; // Trail AA width in NDC units
-const float GLOW_RADIUS    = 0.0;    // Halo thickness around mode shape (px)
-const float GLOW_INTENSITY = 0.0;   // Halo opacity multiplier
+const float GLOW_RADIUS    = 2.0;    // Halo thickness around mode shape (px)
+const float GLOW_INTENSITY = 0.5;   // Halo opacity multiplier
 /* ─────────────────────────────────────────────────────────────────────── */
 
 vec3 sRGBToLinear(vec3 c) {
