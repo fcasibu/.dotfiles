@@ -4,11 +4,15 @@ command = /bin/zsh -l -c "tmux new-session -A -s main"
 # ── Font ─────────────────────────────────────────────────────────────
 font-family = OpenMono Nerd
 font-size = 16
+font-feature = cv01
+font-feature = cv02
+font-feature = cv03
+font-feature = cv04
 
 font-style-italic = Regular
 font-style-bold-italic = Bold
 
-adjust-cell-height = 2
+# adjust-cell-height = 2
 
 # ── Window & Opacity ─────────────────────────────────────────────────
 window-decoration = false
