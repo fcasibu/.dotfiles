@@ -1,5 +1,10 @@
 return {
 	{
+		"chrisgrieser/nvim-lsp-endhints",
+		event = "LspAttach",
+		opts = {},
+	},
+	{
 		"mason-org/mason.nvim",
 		cmd = "Mason",
 		keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
@@ -57,7 +62,7 @@ return {
 					},
 				},
 			},
-			inlay_hints = { enabled = false, exclude = {} },
+			inlay_hints = { enabled = true, exclude = {} },
 			codelens = { enabled = false },
 			folds = { enabled = false },
 
@@ -68,6 +73,21 @@ return {
 					capabilities = {
 						workspace = {
 							fileOperations = { didRename = true, willRename = true },
+						},
+					},
+				},
+				gopls = {
+					settings = {
+						gopls = {
+							hints = {
+								assignVariableTypes = true,
+								compositeLiteralFields = true,
+								compositeLiteralTypes = true,
+								constantValues = true,
+								functionTypeParameters = true,
+								parameterNames = true,
+								rangeVariableTypes = true,
+							},
 						},
 					},
 				},
