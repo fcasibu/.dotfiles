@@ -1,6 +1,6 @@
 // https://github.com/Crackerfracks/Synesthaxia.glsl/blob/main/cursor_synesthaxia(tweened).glsl
 /* ───── Tunables ──────────────────────────────────────────────────────── */
-const float DURATION       = 0.05;   // Smear tween time (seconds)
+const float DURATION       = 0.10;   // Smear tween time (seconds)
 const float TRAIL_OPACITY  = 0.55;   // Max opacity of the smear trail
 const float CURVE_STRENGTH = 0.00;   // -: concave  +: convex
 const float EDGE_SOFT      = 0.0015; // Trail AA width in NDC units
@@ -84,10 +84,15 @@ void pickEdge(vec4 r, vec2 dir, bool leading, out vec2 aPx, out vec2 bPx) {
 }
 
 /* Custom SDF + color per Neovim cursor style */
-void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 color) {
+void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 color, vec2 dir) {
   sd = 1e5; // unknown style renders nothing
 
   const float SHIFT_PX = 2.5;
+
+  bool movingLeft  = dir.x < 0.0;
+  if (style == CURSORSTYLE_UNDERLINE && movingLeft) {
+    p.x = -p.x;
+  }
 
   if (style == CURSORSTYLE_BLOCK) {
     p.x += SHIFT_PX; // slightly shift to the left
@@ -156,7 +161,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec2 headCenter = headRect.xy + vec2(headHalf.x, -headHalf.y);
   float sdCursor;
   vec3 modeColor;
-  evalModeShape(fragCoord - headCenter, headHalf, iCurrentCursorStyle, sdCursor, modeColor);
+
+  evalModeShape(fragCoord - headCenter, headHalf, iCurrentCursorStyle, sdCursor, modeColor, dirPx);
 
   float covCursor = 1.0 - smoothstep(-0.6, 0.6, sdCursor);
   float covGlow   = exp(-max(sdCursor, 0.0) / max(GLOW_RADIUS, 0.1))
