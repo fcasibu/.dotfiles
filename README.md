@@ -1,5 +1,7 @@
 # dotfiles
 
+![showcase](./docs/images/showcase.webp)
+
 ## Requirements
 
 - `git`
@@ -12,5 +14,3 @@ git clone git@github.com:fcasibu/.dotfiles.git
 cd .dotfiles
 ./install.sh
 ```
-
-![showcase](./docs/images/showcase.webp)

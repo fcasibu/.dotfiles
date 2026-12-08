@@ -3,7 +3,7 @@ command = /bin/zsh -l -c "tmux new-session -A -s main"
 
 # ── Font ─────────────────────────────────────────────────────────────
 font-family = OpenMono Nerd
-font-size = 16
+font-size = 18
 font-feature = cv01
 font-feature = cv02
 font-feature = cv03
