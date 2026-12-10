@@ -99,30 +99,39 @@ void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 colo
     float thickness = clamp(min(halfSize.x, halfSize.y) * 0.5, 4.0, 12.0);
     float r = min(1.0, thickness * 0.5);
 
+    float bottomY = -halfSize.y;
+
     float vBar = sdRoundedBox(
         p - vec2(-halfSize.x + thickness * 0.5, 0.0),
-        vec2(thickness * 0.5, halfSize.y),
+        vec2(thickness * 0.5, -bottomY),
         r
     );
     float hBar = sdRoundedBox(
-        p - vec2(0.0, -halfSize.y + thickness * 0.5),
+        p - vec2(0.0, bottomY + thickness * 0.5),
         vec2(halfSize.x, thickness * 0.5),
         r
     );
     sd = min(vBar, hBar);
   } else if (style == CURSORSTYLE_BAR) {
-    vec2 b = vec2(max(halfSize.x, 1.75), halfSize.y);
+    const float thickness = 5.0;
+    vec2 b = vec2(thickness * 0.5, halfSize.y);
     sd = sdRoundedBox(p, b, min(b.x, b.y));
+    color = sRGBToLinear(vec3(0.639, 0.682, 0.300));
+    return;
   } else if (style == CURSORSTYLE_UNDERLINE) {
     p.x -= SHIFT_PX; // slightly shift to teh right
+
     float thickness = clamp(min(halfSize.x, halfSize.y) * 0.5, 4.0, 12.0);
     float r = min(1.0, thickness * 0.5);
 
-    float totalHeight = max(halfSize.x, halfSize.y) * 4.3;
-    float bottomY = -totalHeight * 0.2;
+    float totalHeight = halfSize.x * 3.8;
+    float bottomY = -halfSize.y;
 
     float vBar = sdRoundedBox(
-        p - vec2(halfSize.x - thickness * 0.5, bottomY + totalHeight * 0.5),
+        p - vec2(
+            halfSize.x - thickness * 0.5,
+            bottomY + totalHeight * 0.5
+        ),
         vec2(thickness * 0.5, totalHeight * 0.5),
         r
     );
@@ -131,6 +140,7 @@ void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 colo
         vec2(halfSize.x, thickness * 0.5),
         r
     );
+
     sd = min(vBar, hBar);
   }
 

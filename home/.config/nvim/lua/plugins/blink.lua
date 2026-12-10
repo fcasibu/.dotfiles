@@ -6,8 +6,36 @@ return {
 		opts_extend = { "sources.default" },
 		opts = {
 			keymap = {
-				preset = "super-tab",
+				-- preset = "super-tab",
 				["<C-y>"] = { "select_and_accept", "fallback" },
+				["<Tab>"] = {
+					function(cmp)
+						return cmp.select_next({
+							on_ghost_text = true,
+							auto_insert = true,
+						})
+					end,
+					"snippet_forward",
+					"fallback",
+				},
+				["<C-n>"] = {
+					function(cmp)
+						return cmp.select_next({
+							on_ghost_text = true,
+							auto_insert = true,
+						})
+					end,
+					"fallback",
+				},
+				["<C-p>"] = {
+					function(cmp)
+						return cmp.select_prev({
+							on_ghost_text = true,
+							auto_insert = true,
+						})
+					end,
+					"fallback",
+				},
 			},
 			appearance = {
 				nerd_font_variant = "mono",
@@ -16,13 +44,14 @@ return {
 				trigger = { show_in_snippet = false },
 				ghost_text = {
 					enabled = true,
+					show_without_selection = true,
 				},
 				documentation = {
 					auto_show = false,
 					auto_show_delay_ms = 500,
 				},
 				menu = {
-					auto_show = true,
+					auto_show = false,
 					draw = {
 						columns = { { "kind_icon" }, { "label", "label_description", gap = 1 } },
 						components = {
@@ -31,7 +60,8 @@ return {
 					},
 				},
 				list = {
-					selection = { preselect = true, auto_insert = true },
+					selection = { preselect = false, auto_insert = true },
+					cycle = { from_bottom = true, from_top = true },
 				},
 			},
 			sources = {

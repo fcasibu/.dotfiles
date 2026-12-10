@@ -1,7 +1,9 @@
 return {
-    'mluders/comfy-line-numbers.nvim',
-    config = function()
-        require('comfy-line-numbers').setup({
+	enabled = false,
+	"mluders/comfy-line-numbers.nvim",
+	config = function()
+		require("comfy-line-numbers").setup({
+          -- stylua: ignore
             labels = {
                 '1', '2', '3', '4', '5', '11', '12', '13', '14', '15', '21', '22', '23',
                 '24', '25', '31', '32', '33', '34', '35', '41', '42', '43', '44', '45',
@@ -12,12 +14,12 @@ return {
                 '232', '233', '234', '235', '241', '242', '243', '244', '245', '251',
                 '252', '253', '254', '255',
             },
-            up_key = 'k',
-            down_key = 'j',
+			up_key = "k",
+			down_key = "j",
 
-            -- Line numbers will be completely hidden for the following file/buffer types
-            hidden_file_types = { 'undotree' },
-            hidden_buffer_types = { 'terminal', 'nofile' }
-        })
-    end
+			-- Line numbers will be completely hidden for the following file/buffer types
+			hidden_file_types = { "undotree" },
+			hidden_buffer_types = { "terminal", "nofile" },
+		})
+	end,
 }
