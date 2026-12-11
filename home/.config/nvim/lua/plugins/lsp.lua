@@ -62,7 +62,7 @@ return {
 					},
 				},
 			},
-			inlay_hints = { enabled = true, exclude = {} },
+			inlay_hints = { enabled = false, exclude = {} },
 			codelens = { enabled = false },
 			folds = { enabled = false },
 
@@ -80,13 +80,13 @@ return {
 					settings = {
 						gopls = {
 							hints = {
-								assignVariableTypes = true,
-								compositeLiteralFields = true,
-								compositeLiteralTypes = true,
-								constantValues = true,
-								functionTypeParameters = true,
-								parameterNames = true,
-								rangeVariableTypes = true,
+								assignVariableTypes = false,
+								compositeLiteralFields = false,
+								compositeLiteralTypes = false,
+								constantValues = false,
+								functionTypeParameters = false,
+								parameterNames = false,
+								rangeVariableTypes = false,
 							},
 						},
 					},
