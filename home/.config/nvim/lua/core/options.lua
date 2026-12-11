@@ -1,7 +1,8 @@
 vim.opt.number = false
 vim.opt.relativenumber = false
 vim.opt.tabstop = 2
-vim.opt.shiftwidth = 2
+vim.opt.vartabstop = "4"
+vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
 vim.opt.smartindent = true
 vim.opt.wrap = false
