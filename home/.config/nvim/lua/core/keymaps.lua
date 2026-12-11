@@ -16,9 +16,21 @@ vim.keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
 vim.keymap.set("n", "<leader>vs", "<cmd>vsplit<CR>", { desc = "Vertical split" })
 vim.keymap.set("n", "<leader>vv", "<cmd>split<CR>", { desc = "Horizontal split" })
 
-vim.keymap.set("v", "y", "ygv<esc>", { desc = "keep cursor position when yanking" })
+local function visual_yank(register)
+	local view = vim.fn.winsaveview()
+	local count = vim.v.count > 0 and tostring(vim.v.count) or ""
+	-- Restore the view before a redraw can animate the yank's cursor movement.
+	vim.cmd.normal({ bang = true, args = { '"' .. register .. count .. "y" } })
+	vim.fn.winrestview(view)
+end
+
+vim.keymap.set("v", "y", function()
+	visual_yank(vim.v.register)
+end, { desc = "keep cursor position when yanking" })
 vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
-vim.keymap.set("v", "<leader>y", '"+y', { desc = "Yank to system clipboard" })
+vim.keymap.set("v", "<leader>y", function()
+	visual_yank("+")
+end, { desc = "Yank to system clipboard" })
 vim.keymap.set("n", "<leader>Y", '"+Y', { desc = "Yank line to system clipboard" })
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Open diagnostic float" })
 vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
@@ -189,3 +201,6 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 })
 
 vim.keymap.set("n", "<leader>ts", toggle_scratch(), { desc = "Toggle scratch buffer" })
+
+require("custom.subword").setup()
+require("custom.syntax-selection").setup()

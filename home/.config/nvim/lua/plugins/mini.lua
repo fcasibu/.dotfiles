@@ -5,6 +5,7 @@ return {
 		event = "VeryLazy",
 		opts = function()
 			local animate = require("mini.animate")
+			local subscroll = animate.gen_subscroll.equal()
 			return {
 				cursor = { enable = false },
 				resize = { enable = false },
@@ -12,12 +13,13 @@ return {
 				close = { enable = false },
 				scroll = {
 					timing = animate.gen_timing.linear({ duration = 45, unit = "total" }),
-					subscroll = animate.gen_subscroll.equal({
-						max_output_steps = 3,
-						predicate = function(lines)
-							return lines >= 8
-						end,
-					}),
+					subscroll = function(lines)
+						-- Animation moves the real cursor, which changes the selection.
+						if vim.fn.mode():match("^[vV\22]") then
+							return {}
+						end
+						return subscroll(lines)
+					end,
 				},
 			}
 		end,
