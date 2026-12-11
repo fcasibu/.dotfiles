@@ -147,9 +147,57 @@ void evalModeShape(vec2 p, vec2 halfSize, int style, out float sd, out vec3 colo
   color = sRGBToLinear(vec3(0.851, 0.627, 0.357));
 }
 
+// Neovim tags the endpoint cells with these backgrounds (see core/colors.lua).
+int selectionTag(ivec2 pixel) {
+  if (pixel.x < 0 || pixel.x >= int(iResolution.x)) return 0;
+  vec3 color = texelFetch(iChannel0, pixel, 0).rgb;
+  float tolerance = 0.0008;
+  if (all(lessThan(abs(color - sRGBToLinear(vec3(20, 16, 24) / 255.0)), vec3(tolerance)))) return -1;
+  if (all(lessThan(abs(color - sRGBToLinear(vec3(20, 16, 29) / 255.0)), vec3(tolerance)))) return  1;
+  return 0;
+}
+
+vec4 drawSelectionEndpoint(vec4 base, ivec2 pixel, int cellBottom, int cellHeight) {
+  int tag = selectionTag(ivec2(pixel.x, cellBottom));
+  if (tag == 0) return base;
+
+  int stroke = max(2, int(round(float(cellHeight) * 0.16)));
+  bool stem = selectionTag(ivec2(pixel.x + tag * stroke, cellBottom)) != tag;
+  // A Neovim highlight on a tab spans its expanded width. Keep the foot
+  // within one cursor width of the outside edge, where the stem is drawn.
+  bool foot = pixel.y - cellBottom < stroke
+           && selectionTag(ivec2(pixel.x + tag * int(iCurrentCursor.z), cellBottom)) != tag;
+  if (stem || foot) {
+    return vec4(sRGBToLinear(vec3(217, 160, 91) / 255.0), 1.0);
+  }
+
+  // Keep the original glyph and restore the background behind it.
+  if (selectionTag(pixel) == tag) {
+    return vec4(sRGBToLinear(iBackgroundColor), base.a);
+  }
+  return base;
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec4 base = texture(iChannel0, fragCoord / iResolution.xy);
   fragColor = base;
+
+  // The Visual-mode cursor is a block, so its rectangle gives us the row grid
+  // even when the cursor is on a wide character. Sample the bottom of each
+  // row rather than the glyph so the text cannot break up the corner.
+  if (iCurrentCursorStyle == CURSORSTYLE_BLOCK || iCurrentCursorStyle == CURSORSTYLE_BLOCK_HOLLOW) {
+    int cellHeight = int(iCurrentCursor.w);
+    int cursorBottom = int(iCurrentCursor.y) - cellHeight;
+    if (cellHeight > 0 && cursorBottom >= 0
+        && selectionTag(ivec2(int(iCurrentCursor.x), cursorBottom)) != 0) {
+      ivec2 pixel = ivec2(fragCoord);
+      int cellBottom = pixel.y - int(mod(float(pixel.y - cursorBottom), float(cellHeight)));
+      if (cellBottom >= 0) {
+        fragColor = drawSelectionEndpoint(base, pixel, cellBottom, cellHeight);
+      }
+      return;
+    }
+  }
 
   if (iCursorVisible == 0 || iCurrentCursorStyle == CURSORSTYLE_LOCK) {
     return;

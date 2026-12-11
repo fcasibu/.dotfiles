@@ -201,6 +201,3 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 })
 
 vim.keymap.set("n", "<leader>ts", toggle_scratch(), { desc = "Toggle scratch buffer" })
-
-require("custom.subword").setup()
-require("custom.syntax-selection").setup()
