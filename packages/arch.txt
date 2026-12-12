@@ -1,5 +1,5 @@
 # Shell and terminal
-zsh
+fish
 tmux
 alacritty
 ghostty

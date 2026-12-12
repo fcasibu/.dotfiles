@@ -75,11 +75,11 @@ EOF
 }
 
 for target in \
-  "$HOME/.zshenv" \
   "$HOME/.Xresources" \
   "$HOME/.tmux.conf" \
   "$HOME/.config/alacritty" \
   "$HOME/.config/bat/config" \
+  "$HOME/.config/fish/config.fish" \
   "$HOME/.config/fontconfig/fonts.conf" \
   "$HOME/.config/git/config" \
   "$HOME/.config/i3/config" \
@@ -94,19 +94,11 @@ do
   backup_path "$target"
 done
 
-if [ -e "$SCRIPT_DIR/home/.zshrc" ] || [ -L "$SCRIPT_DIR/home/.zshrc" ]; then
-  backup_path "$HOME/.zshrc"
-fi
-
-if [ -L "$HOME/.zshrc" ] && [ ! -e "$HOME/.zshrc" ]; then
-  rm "$HOME/.zshrc"
-  info "Removed dangling ~/.zshrc"
-fi
-
 # ── Link dotfiles ────────────────────────────────────────────────────
 mkdir -p \
   "$HOME/.config/alacritty" \
   "$HOME/.config/bat" \
+  "$HOME/.config/fish" \
   "$HOME/.config/fontconfig" \
   "$HOME/.config/git" \
   "$HOME/.config/i3" \
@@ -119,36 +111,20 @@ mkdir -p \
   "$HOME/.tmux" \
   "$HOME/.local/share"
 
+restow_home() {
+  stow "$@" --restow --ignore='^\.zsh(env|rc)$' --dir "$SCRIPT_DIR" --target "$HOME" home
+}
+
 info "Checking for stow conflicts..."
-if ! stow_out="$(stow -n --restow --dir "$SCRIPT_DIR" --target "$HOME" home 2>&1)"; then
+if ! stow_out="$(restow_home -n 2>&1)"; then
   err "stow found conflicts. Move or remove the files below, then re-run:"
   printf "%s\n" "$stow_out" >&2
   exit 1
 fi
 
 info "Linking dotfiles with stow..."
-stow --restow --dir "$SCRIPT_DIR" --target "$HOME" home
+restow_home
 ok "Dotfiles linked"
-
-# ── oh-my-zsh and plugins ────────────────────────────────────────────
-if [ ! -d "$HOME/.oh-my-zsh" ]; then
-  info "Cloning oh-my-zsh..."
-  git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
-fi
-
-clone_plugin() {
-  name="$1"
-  url="$2"
-  dest="$HOME/.oh-my-zsh/custom/plugins/$name"
-  if [ ! -d "$dest" ]; then
-    info "Cloning $name..."
-    git clone --depth=1 "$url" "$dest"
-  fi
-}
-
-clone_plugin fzf-tab https://github.com/Aloxaf/fzf-tab.git
-clone_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git
-clone_plugin zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting.git
 
 # ── tmux plugins ─────────────────────────────────────────────────────
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
@@ -172,12 +148,11 @@ if command -v nvim >/dev/null 2>&1; then
 fi
 
 # ── Checks ───────────────────────────────────────────────────────────
-zsh_path="$(command -v zsh || true)"
 current_shell="$(getent passwd "$USER_NAME" | cut -d: -f7 || true)"
-if [ -n "$zsh_path" ] && [ "$current_shell" != "$zsh_path" ]; then
-  warn "Default shell is not zsh. Run: chsh -s $zsh_path"
+if [ "$(id -u)" -ne 0 ] && [ "$current_shell" != /usr/bin/fish ]; then
+  warn "Default login shell is not Fish. Run: chsh -s /usr/bin/fish"
 fi
 
 echo ""
 ok "Installation complete."
-echo "  exec zsh    # start a zsh login shell"
+echo "  exec /usr/bin/fish -l    # start Fish in this terminal"

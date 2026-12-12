@@ -55,7 +55,7 @@ semantic_escape_chars = ",│`|:\"' ()[]{}<>"
 
 [terminal.shell]
 args = ["-l", "-c", "tmux new-session -A -s main"]
-program = "/bin/zsh"
+program = "/usr/bin/fish"
 
 [window]
 decorations = "None"
