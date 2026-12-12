@@ -16,11 +16,6 @@ set -g fish_transient_prompt 1
 
 fish_vi_key_bindings
 
-if command -q eza
-    alias ls 'eza --icons'
-    abbr --add tree 'eza --tree --icons'
-end
-
 abbr --add a 'ls -A'
 abbr --add l 'ls -lahF'
 abbr --add ll 'ls -lhF'

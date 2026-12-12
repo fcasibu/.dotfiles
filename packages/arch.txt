@@ -8,7 +8,6 @@ zoxide
 
 # CLI tools
 bat
-eza
 fd
 ripgrep
 fzf
