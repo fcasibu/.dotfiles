@@ -275,7 +275,7 @@ local function open_search(choose_dir, search_dir)
 		local fd = vim.fn.executable("fd") == 1 and "fd" or "fdfind"
 		local command
 		if vim.fn.executable(fd) == 1 then
-			command = { fd, "--hidden", "--no-ignore", "--exclude", ".git", "--color", "never", "--print0" }
+			command = { fd, "--type", "file", "--hidden", "--no-ignore", "--exclude", ".git", "--color", "never", "--print0" }
 			for _, name in ipairs(ignored_search_dirs) do
 				vim.list_extend(command, { "--exclude", name .. "/" })
 			end
@@ -285,7 +285,7 @@ local function open_search(choose_dir, search_dir)
 				vim.list_extend(command, { "-name", name, "-o" })
 			end
 			table.remove(command)
-			vim.list_extend(command, { ")", "-prune", "-o", "-print0" })
+			vim.list_extend(command, { ")", "-prune", "-o", "-type", "f", "-print0" })
 		end
 
 		process = vim.system(
