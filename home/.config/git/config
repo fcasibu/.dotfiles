@@ -47,13 +47,25 @@
 [core]
   autocrlf = "input"
   editor = "nvim"
-  pager = "delta"
+  pager = less -RFX
+
+[pager]
+    diff = diff-so-fancy | less --tabs=4 -RFX
+    show = diff-so-fancy | less --tabs=4 -RFX
+    log = diff-so-fancy | less --tabs=4 -RFX
+    stash = diff-so-fancy | less --tabs=4 -RFX
 
 [interactive]
-  diffFilter = "delta --color-only"
+    diffFilter = diff-so-fancy --patch
 
-[delta]
-  side-by-side = true
+[diff-so-fancy]
+    markEmptyLines = true
+    changeHunkIndicators = true
+    stripLeadingSymbols = true
+    useUnicodeRuler = true
+
+[color]
+    ui = auto
 
 [merge]
   conflictStyle = "zdiff3"
@@ -61,8 +73,27 @@
 [init]
 	defaultBranch = "main"
 
+[color "diff"]
+    meta = yellow bold
+    frag = cyan bold
+    commit = yellow bold
+    old = red
+    new = green
+    context = normal
+    whitespace = red reverse
+
+[color "diff-highlight"]
+    oldNormal = red
+    oldHighlight = red bold 52
+    newNormal = green
+    newHighlight = green bold 22
+
 [diff]
-    algorithm = "histogram"
+    algorithm = histogram
+    indentHeuristic = true
+    renames = true
+    mnemonicPrefix = true
+    context = 3
 
 [user]
 	email = "projectnevz@gmail.com"

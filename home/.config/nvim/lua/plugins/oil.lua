@@ -175,7 +175,7 @@ local function open_search(choose_dir, search_dir)
 		end,
 	})
 	api.nvim_create_autocmd("BufLeave", {
-		buffer = input_buf,
+		buf = input_buf,
 		callback = vim.schedule_wrap(function()
 			if api.nvim_win_is_valid(input_win) and api.nvim_get_current_win() ~= input_win then
 				api.nvim_win_close(input_win, true)
@@ -184,7 +184,7 @@ local function open_search(choose_dir, search_dir)
 	})
 
 	local function map(key, callback, mode)
-		vim.keymap.set(mode or { "n", "i" }, key, callback, { buffer = input_buf, silent = true, nowait = true })
+		vim.keymap.set(mode or { "n", "i" }, key, callback, { buf = input_buf, silent = true, nowait = true })
 	end
 
 	local function popup_key(key)
@@ -275,7 +275,8 @@ local function open_search(choose_dir, search_dir)
 		local fd = vim.fn.executable("fd") == 1 and "fd" or "fdfind"
 		local command
 		if vim.fn.executable(fd) == 1 then
-			command = { fd, "--type", "file", "--hidden", "--no-ignore", "--exclude", ".git", "--color", "never", "--print0" }
+			command =
+				{ fd, "--type", "file", "--hidden", "--no-ignore", "--exclude", ".git", "--color", "never", "--print0" }
 			for _, name in ipairs(ignored_search_dirs) do
 				vim.list_extend(command, { "--exclude", name .. "/" })
 			end
@@ -445,6 +446,17 @@ local function toggle_columns()
 	oil().set_columns(detailed and detailed_columns or simple_columns)
 end
 
+local function toggle_recursive_search()
+	if vim.bo.filetype ~= "oil" then
+		oil().open()
+		open_search(false)
+	elseif not vim.bo.modified then
+		oil().close()
+	else
+		vim.notify("Save or discard pending Oil changes first", vim.log.levels.WARN)
+	end
+end
+
 -- Plugin
 return {
 	"stevearc/oil.nvim",
@@ -457,6 +469,9 @@ return {
 	end,
 
 	keys = {
+		{ "<C-/>", toggle_recursive_search, desc = "Find files recursively" },
+		-- Some terminals report Ctrl-/ as Ctrl-_.
+		{ "<C-_>", toggle_recursive_search, desc = "Find files recursively" },
 		{
 			"<C-e>",
 			function()

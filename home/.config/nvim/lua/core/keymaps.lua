@@ -1,13 +1,6 @@
 vim.keymap.set({ "n", "v", "o" }, "<C-s>", "}", { desc = "Jump down to next blank line" })
 vim.keymap.set({ "n", "v", "o" }, "<C-p>", "{", { desc = "Jump up to next blank line" })
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Window left" })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Window down" })
-vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Window up" })
-vim.keymap.set("n", "<C-l>", function()
-	vim.cmd("nohlsearch")
-	vim.cmd("redraw!")
-	vim.cmd("wincmd l")
-end, { desc = "Redraw + window right" })
 vim.keymap.set("n", "n", "nzzzv", { desc = "Next search result (centered)" })
 vim.keymap.set("n", "N", "Nzzzv", { desc = "Prev search result (centered)" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", { desc = "Clear search highlight" })
@@ -32,15 +25,11 @@ vim.keymap.set("v", "<leader>y", function()
 	visual_yank("+")
 end, { desc = "Yank to system clipboard" })
 vim.keymap.set("n", "<leader>Y", '"+Y', { desc = "Yank line to system clipboard" })
-vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Open diagnostic float" })
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
+vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Open diagnostic float" })
 vim.keymap.set("n", "U", "<C-r>", { desc = "Redo" })
 
 vim.keymap.set("n", "<leader>qo", "<cmd>copen<CR>", { desc = "Open quickfix" })
 vim.keymap.set("n", "<leader>qc", "<cmd>cclose<CR>", { desc = "Close quickfix" })
-vim.keymap.set("n", "<leader>qn", "<cmd>cnext<CR>", { desc = "Next quickfix" })
-vim.keymap.set("n", "<leader>qp", "<cmd>cprev<CR>", { desc = "Prev quickfix" })
 
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move line down", silent = true })
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move line up", silent = true })
@@ -153,7 +142,7 @@ local function toggle_scratch()
 
 		vim.api.nvim_create_autocmd("BufWriteCmd", {
 			group = augroup,
-			buffer = buf,
+			buf = buf,
 			callback = function()
 				vim.fn.writefile(vim.api.nvim_buf_get_lines(buf, 0, -1, false), scratch_path)
 				vim.bo[buf].modified = false
@@ -185,7 +174,6 @@ local function toggle_scratch()
 			row = row,
 			col = col,
 			style = "minimal",
-			border = "single",
 		})
 	end
 end

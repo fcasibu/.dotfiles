@@ -264,7 +264,7 @@ function M.load()
 	hl("Normal", { fg = c.fg, bg = get_bg(c.bg) })
 	hl("NormalNC", { fg = c.fg, bg = get_bg(c.bg) })
 	hl("NormalFloat", { fg = c.fg, bg = c.bg_float })
-	hl("FloatBorder", { fg = c.border, bg = c.bg_float })
+	hl("FloatBorder", { fg = c.fg_dim, bg = c.bg_float })
 	hl("FloatTitle", { fg = c.amber2, bg = c.bg_float, bold = true })
 	hl("FloatFooter", { fg = c.fg_dim, bg = c.bg_float })
 	hl("EndOfBuffer", { fg = get_bg(c.bg) })
@@ -351,7 +351,6 @@ function M.load()
 	hl("WinBar", { fg = c.fg_dim })
 	hl("WinBarNC", { fg = c.fg_dim })
 	hl("WinSeparator", { fg = c.border })
-	hl("VertSplit", { fg = c.border })
 
 	-- ── Syntax (vim-style fallback groups) ───────────────────────
 	hl("Comment", { fg = c.fg_dim, italic = true })
@@ -679,6 +678,10 @@ function M.load()
 	hl("MiniIndentscopeSymbol", { fg = c.fg_dim })
 	hl("RenderMarkdownCode", { bg = c.bg_alt })
 	hl("RenderMarkdownCodeInline", { fg = c.sage, bg = c.bg_alt })
+
+	-- ── Yanky ─────────────────────────────────────────────
+	hl("YankyPut", { fg = c.amber })
+	hl("YankyYanked", { fg = c.amber })
 end
 
 return M

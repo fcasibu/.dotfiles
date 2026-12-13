@@ -63,7 +63,6 @@ return {
 				},
 			},
 			inlay_hints = { enabled = false, exclude = {} },
-			codelens = { enabled = false },
 			folds = { enabled = false },
 
 			-- Per-server config. "*" applies to all servers.
@@ -138,21 +137,12 @@ return {
 						if method and not client:supports_method(method, buf) then
 							return
 						end
-						vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
+						vim.keymap.set(mode, lhs, rhs, { buf = buf, desc = desc })
 					end
 
 					map("n", "gd", vim.lsp.buf.definition, "Goto Definition", "textDocument/definition")
-					map("n", "gr", vim.lsp.buf.references, "References")
-					map("n", "gI", vim.lsp.buf.implementation, "Goto Implementation")
-					map("n", "gy", vim.lsp.buf.type_definition, "Goto Type Definition")
 					map("n", "gD", vim.lsp.buf.declaration, "Goto Declaration")
-					map("n", "K", vim.lsp.buf.hover, "Hover")
 					map("n", "gK", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp")
-					map("i", "<C-k>", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp")
-					map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action", "textDocument/codeAction")
-					map("n", "<leader>cr", vim.lsp.buf.rename, "Rename", "textDocument/rename")
-					map({ "n", "x" }, "<leader>cc", vim.lsp.codelens.run, "Run Codelens", "textDocument/codeLens")
-					map("n", "<leader>cC", vim.lsp.codelens.refresh, "Refresh Codelens", "textDocument/codeLens")
 					map("n", "<leader>cl", "<cmd>checkhealth vim.lsp<cr>", "LSP Info")
 
 					map("n", "<leader>cA", function()
@@ -181,19 +171,6 @@ return {
 						local win = vim.api.nvim_get_current_win()
 						vim.wo[win][0].foldmethod = "expr"
 						vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
-					end
-
-					-- Code lens
-					if
-						opts.codelens.enabled
-						and vim.lsp.codelens
-						and client:supports_method("textDocument/codeLens", buf)
-					then
-						vim.lsp.codelens.refresh()
-						vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-							buffer = buf,
-							callback = vim.lsp.codelens.refresh,
-						})
 					end
 				end,
 			})

@@ -1,5 +1,7 @@
 return {
     "cbochs/grapple.nvim",
+    -- Use positional vim.validate until cbochs/grapple.nvim#198 is merged.
+    commit = "63c1d798ebee71e331ec7f569100acc05c3a43d5",
     event = "VeryLazy",
     dependencies = {
         "nvim-tree/nvim-web-devicons",

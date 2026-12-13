@@ -146,6 +146,8 @@ end
 
 function M.setup()
 	vim.keymap.set({ "n", "x" }, "<C-Space>", grow, { desc = "Grow syntax selection" })
+	-- Terminals without extended keys send Ctrl-Space as NUL (Ctrl-@).
+	vim.keymap.set({ "n", "x" }, "<C-@>", grow, { desc = "Grow syntax selection" })
 	vim.keymap.set("x", "<BS>", shrink, { desc = "Shrink syntax selection" })
 	api.nvim_create_autocmd("ModeChanged", {
 		group = api.nvim_create_augroup("syntax_selection", { clear = true }),

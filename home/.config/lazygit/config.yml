@@ -1,30 +1,46 @@
 gui:
   nerdFontsVersion: "3"
+  border: rounded
   theme:
     activeBorderColor:
-      - "#A7C080"
+      - "#D4B26A" # amber
       - bold
     inactiveBorderColor:
-      - "#6A7A6A"
-    optionsTextColor:
-      - "#6EA896"
-    selectedLineBgColor:
-      - "#1A1A1A"
-    selectedRangeBgColor:
-      - "#3C5C3C"
-    cherryPickedCommitBgColor:
-      - "#1A3A1A"
-    cherryPickedCommitFgColor:
-      - "#A7C080"
-    unstagedChangesColor:
-      - "#C87A7A"
-    defaultFgColor:
-      - "#D3C6AA"
+      - "#3A2C1C" # border
     searchingActiveBorderColor:
-      - "#C9B87A"
+      - "#C29F59" # amber2
       - bold
+    optionsTextColor:
+      - "#C29F59" # amber2
+    selectedLineBgColor:
+      - "#43321E" # selection
+    inactiveViewSelectedLineBgColor:
+      - "#241B12" # bg_alt
+    cherryPickedCommitFgColor:
+      - "#14100B" # bg
+    cherryPickedCommitBgColor:
+      - "#D4B26A" # amber
+    markedBaseCommitFgColor:
+      - "#14100B" # bg
+    markedBaseCommitBgColor:
+      - "#82AFA0" # teal
+    unstagedChangesColor:
+      - "#CF7F6B" # clay
+    defaultFgColor:
+      - "#E4D3B0" # fg
+
 git:
-  diffRenderers: []
+  diffRenderers:
+    - name: Git
+      type: rawGit
+    - name: diff-so-fancy
+      type: stdinFilter
+      colorArg: always
+      command: diff-so-fancy
+
+  diffContextSize: 3
+  ignoreWhitespaceInDiffView: false
+
 os:
   editCommand: nvim
   editCommandTemplate: nvim -- {{filename}}

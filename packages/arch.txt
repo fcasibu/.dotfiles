@@ -16,7 +16,7 @@ neovim
 tree-sitter
 unzip
 github-cli
-git-delta
+diff-so-fancy
 mpv
 git
 stow

@@ -66,6 +66,18 @@ return {
 		branch = "main",
 		commit = vim.fn.has("nvim-0.12") == 0 and "7caec274fd19c12b55902a5b795100d21531391f" or nil,
 		version = false,
+		init = function()
+			vim.api.nvim_create_autocmd("User", {
+				pattern = "TSUpdate",
+				callback = function()
+					local go = require("nvim-treesitter.parsers").go.install_info
+					if go.revision == "2346a3ab1bb3857b48b29d779a1ef9799a248cd7" then
+						-- Go 1.27 generic methods: https://github.com/tree-sitter/tree-sitter-go/pull/198
+						go.revision = "2a37d91d26d36a2709c3d0dbcfa9ba79f9e58a87"
+					end
+				end,
+			})
+		end,
 		build = function()
 			local TS = require("nvim-treesitter")
 			if not TS.get_installed then
@@ -88,6 +100,7 @@ return {
 				"bash",
 				"c",
 				"diff",
+				"go",
 				"html",
 				"javascript",
 				"jsdoc",
@@ -235,7 +248,7 @@ return {
 							end
 							require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
 						end, {
-							buffer = buf,
+							buf = buf,
 							desc = desc,
 							silent = true,
 						})

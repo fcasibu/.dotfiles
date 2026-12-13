@@ -29,6 +29,7 @@ vim.opt.splitright = true
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 8
 vim.opt.signcolumn = "no"
+vim.opt.winborder = "rounded"
 vim.opt.completeopt = { "menu", "menuone", "noselect" }
 vim.opt.list = false
 -- vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
@@ -43,6 +44,13 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 vim.diagnostic.config({
+	jump = {
+		on_jump = function(diagnostic, bufnr)
+			if diagnostic then
+				vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+			end
+		end,
+	},
 	virtual_text = true,
 	signs = {
 		linehl = { "DiagnosticErrorLn", "DiagnosticWarnLn", "DiagnosticInfoLn", "DiagnosticHintLn" },
@@ -50,6 +58,5 @@ vim.diagnostic.config({
 	update_in_insert = true,
 	underline = false,
 	severity_sort = true,
-	float = { border = "rounded" },
 })
 vim.diagnostic.enable(false)
