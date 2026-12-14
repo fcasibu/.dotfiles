@@ -3,6 +3,18 @@ vim.keymap.set({ "n", "v", "o" }, "<C-p>", "{", { desc = "Jump up to next blank 
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Window left" })
 vim.keymap.set("n", "n", "nzzzv", { desc = "Next search result (centered)" })
 vim.keymap.set("n", "N", "Nzzzv", { desc = "Prev search result (centered)" })
+vim.keymap.set("n", "<leader>j", "'", { desc = "Jump to named mark" })
+vim.keymap.set("n", "<leader>dm", function()
+	local buf = vim.api.nvim_get_current_buf()
+	local line = vim.api.nvim_win_get_cursor(0)[1]
+	local marks = vim.list_extend(vim.fn.getmarklist(buf), vim.fn.getmarklist())
+
+	for _, mark in ipairs(marks) do
+		if mark.pos[1] == buf and mark.pos[2] == line and mark.mark:match("^'[a-zA-Z]$") then
+			vim.cmd.delmarks(mark.mark:sub(2))
+		end
+	end
+end, { desc = "Delete marks on current line" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", { desc = "Clear search highlight" })
 vim.keymap.set("n", "<leader>w", "<cmd>w<CR>", { desc = "Save file" })
 vim.keymap.set("n", "<leader>q", "<cmd>q<CR>", { desc = "Quit" })
