@@ -57,6 +57,21 @@ local function line_stops(line, at_end)
 	return stops
 end
 
+local function delete_previous_subword()
+	local _, col = unpack(vim.api.nvim_win_get_cursor(0))
+	local text = vim.api.nvim_get_current_line()
+	local stops = line_stops(text, false)
+	for i = #stops, 1, -1 do
+		local stop = stops[i]
+		if stop < col then
+			local count = vim.fn.strchars(text:sub(stop + 1, col), not vim.o.delcombine)
+			return ("<BS>"):rep(count)
+		end
+	end
+	-- Keep the native behavior at line boundaries and in leading whitespace.
+	return "<C-w>"
+end
+
 local function destination(direction, at_end)
 	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
 	local remaining = vim.v.count1
@@ -104,6 +119,11 @@ function M.motion(key)
 end
 
 function M.setup()
+	vim.keymap.set("i", "<C-w>", function()
+		-- Read the buffer after preceding typed keys have been inserted.
+		vim.api.nvim_feedkeys(vim.keycode(delete_previous_subword()), "in", false)
+	end, { desc = "Delete previous subword" })
+
 	for key, motion in pairs(motions) do
 		local direction, at_end, desc = unpack(motion)
 		vim.keymap.set({ "n", "x" }, key, function()
