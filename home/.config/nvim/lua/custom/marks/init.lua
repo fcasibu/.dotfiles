@@ -41,6 +41,41 @@ local function watch_edits(buf)
 	})
 end
 
+local function set_bookmark(buf, id, row, col)
+	api.nvim_buf_set_extmark(buf, ns, row, col, {
+		id = id,
+		invalidate = false,
+		line_hl_group = "BookmarkLine",
+		strict = false,
+	})
+	watch_edits(buf)
+end
+
+local function restore_bookmarks(buf)
+	-- ShaDa saves named marks, so use them to rebuild the highlights.
+	for _, mark in ipairs(vim.fn.getmarklist(buf)) do
+		local name = mark.mark:match("^'([a-z])$")
+		if name then
+			local id = name:byte() - 96
+			if #api.nvim_buf_get_extmark_by_id(buf, ns, id, {}) == 0 then
+				set_bookmark(buf, id, bookmark_row(buf, mark.pos[2] - 1), mark.pos[3] - 1)
+			end
+		end
+	end
+end
+
+local function sync_bookmarks(buf)
+	if not attached[buf] then
+		return
+	end
+
+	-- Save the positions tracked by the extmarks, even if the marks weren't jumped to.
+	for _, extmark in ipairs(api.nvim_buf_get_extmarks(buf, ns, 0, -1, {})) do
+		local id, row, col = unpack(extmark)
+		api.nvim_buf_set_mark(buf, string.char(96 + id), bookmark_row(buf, row) + 1, col, {})
+	end
+end
+
 local function delete_line_marks()
 	local buf = api.nvim_get_current_buf()
 	local line = api.nvim_win_get_cursor(0)[1]
@@ -63,6 +98,20 @@ local function delete_line_marks()
 end
 
 function M.setup()
+	local group = api.nvim_create_augroup("Bookmarks", { clear = true })
+	api.nvim_create_autocmd("BufReadPost", {
+		group = group,
+		callback = function(event)
+			restore_bookmarks(event.buf)
+		end,
+	})
+	api.nvim_create_autocmd({ "BufWritePost", "BufUnload" }, {
+		group = group,
+		callback = function(event)
+			sync_bookmarks(event.buf)
+		end,
+	})
+
 	vim.keymap.set("n", "<leader>j", "'", { desc = "Jump to named mark" })
 	vim.keymap.set("n", "<leader>dm", delete_line_marks, { desc = "Delete marks on current line" })
 
@@ -73,12 +122,7 @@ function M.setup()
 			local buf = api.nvim_get_current_buf()
 			local row, col = unpack(api.nvim_win_get_cursor(0))
 			api.nvim_buf_set_mark(buf, mark, row, col, {})
-			api.nvim_buf_set_extmark(buf, ns, row - 1, col, {
-				id = id,
-				invalidate = false,
-				line_hl_group = "BookmarkLine",
-			})
-			watch_edits(buf)
+			set_bookmark(buf, id, row - 1, col)
 			update_last_line(buf)
 		end, { desc = "Set bookmark " .. mark })
 
