@@ -1,3 +1,5 @@
+require("custom.marks").setup()
+require("custom.terminal").setup()
 require("custom.subword").setup()
 require("custom.syntax-selection").setup()
 require("custom.visual-selection").setup()

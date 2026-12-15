@@ -1,5 +1,4 @@
 require("core.options")
 require("core.keymaps")
-require("core.terminal")
 require("core.lazy")
 require("custom")

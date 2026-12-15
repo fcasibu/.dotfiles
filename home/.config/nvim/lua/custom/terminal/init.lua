@@ -1,3 +1,4 @@
+local M = {}
 local api = vim.api
 local terminal_buf
 local terminal_win
@@ -44,12 +45,16 @@ local function toggle_terminal()
 	vim.cmd.startinsert()
 end
 
-vim.keymap.set("n", "<C-t>", toggle_terminal, { desc = "Toggle floating terminal" })
+function M.setup()
+	vim.keymap.set("n", "<C-t>", toggle_terminal, { desc = "Toggle floating terminal" })
 
-api.nvim_create_autocmd("VimResized", {
-	callback = function()
-		if terminal_visible() then
-			api.nvim_win_set_config(terminal_win, terminal_geometry())
-		end
-	end,
-})
+	api.nvim_create_autocmd("VimResized", {
+		callback = function()
+			if terminal_visible() then
+				api.nvim_win_set_config(terminal_win, terminal_geometry())
+			end
+		end,
+	})
+end
+
+return M
