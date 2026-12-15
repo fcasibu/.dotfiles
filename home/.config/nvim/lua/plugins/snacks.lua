@@ -32,6 +32,13 @@ return {
 				desc = "Show keymaps",
 			},
 			{
+				"<leader>fs",
+				function()
+					Snacks.picker.lsp_symbols()
+				end,
+				desc = "Show LSP symbols",
+			},
+			{
 				"<leader>fd",
 				function()
 					local dir = vim.fn.input("Directory: ", vim.fn.getcwd(), "dir")
