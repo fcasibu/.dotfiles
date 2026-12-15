@@ -20,30 +20,6 @@ local ignored_search_dirs = {
 	".cache",
 }
 
-local function get_target_dir()
-	local dir = oil().get_current_dir()
-	local entry = oil().get_cursor_entry()
-
-	if dir and entry and entry.type == "directory" then
-		return vim.fs.joinpath(dir, entry.name)
-	end
-
-	return dir
-end
-
-local function pick(source, dir)
-	if not dir then
-		return
-	end
-
-	Snacks.picker[source]({
-		cwd = dir,
-		hidden = true,
-		main = { current = true },
-		jump = { reuse_win = false },
-	})
-end
-
 local function open_search(choose_dir, search_dir)
 	local win = api.nvim_get_current_win()
 	local buf = api.nvim_get_current_buf()
@@ -446,17 +422,6 @@ local function toggle_columns()
 	oil().set_columns(detailed and detailed_columns or simple_columns)
 end
 
-local function toggle_recursive_search()
-	if vim.bo.filetype ~= "oil" then
-		oil().open()
-		open_search(false)
-	elseif not vim.bo.modified then
-		oil().close()
-	else
-		vim.notify("Save or discard pending Oil changes first", vim.log.levels.WARN)
-	end
-end
-
 -- Plugin
 return {
 	"stevearc/oil.nvim",
@@ -469,9 +434,6 @@ return {
 	end,
 
 	keys = {
-		{ "<C-/>", toggle_recursive_search, desc = "Find files recursively" },
-		-- Some terminals report Ctrl-/ as Ctrl-_.
-		{ "<C-_>", toggle_recursive_search, desc = "Find files recursively" },
 		{
 			"<C-e>",
 			function()
@@ -533,22 +495,6 @@ return {
 				mode = "n",
 				callback = function()
 					open_search(true)
-				end,
-			},
-
-			["gF"] = {
-				desc = "Find files in directory",
-				mode = "n",
-				callback = function()
-					pick("files", get_target_dir())
-				end,
-			},
-
-			["g/"] = {
-				desc = "Live grep in directory",
-				mode = "n",
-				callback = function()
-					pick("grep", get_target_dir())
 				end,
 			},
 

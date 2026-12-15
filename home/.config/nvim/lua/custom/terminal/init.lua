@@ -9,7 +9,7 @@ end
 
 local function terminal_geometry()
 	local gap = 1
-	local width = math.max(1, math.floor(vim.o.columns * 0.45))
+	local width = math.max(1, math.floor(vim.o.columns * 0.55))
 	return {
 		relative = "editor",
 		row = gap,
