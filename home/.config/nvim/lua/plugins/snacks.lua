@@ -115,7 +115,7 @@ return {
 			{
 				"<leader>fs",
 				function()
-					Snacks.picker.lsp_symbols()
+					Snacks.picker.lsp_symbols({ show_delay = 0 })
 				end,
 				desc = "Show LSP symbols",
 			},
