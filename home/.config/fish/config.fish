@@ -58,3 +58,7 @@ end
 if command -q starship
     starship init fish | source
 end
+
+if command -q mise
+    mise activate fish | source
+end

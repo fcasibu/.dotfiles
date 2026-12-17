@@ -18,12 +18,10 @@ if [ ! -f /etc/arch-release ]; then
   exit 1
 fi
 
-for cmd in pacman stow git; do
-  if ! command -v "$cmd" >/dev/null 2>&1; then
-    err "$cmd is required but not found."
-    exit 1
-  fi
-done
+if ! command -v pacman >/dev/null 2>&1; then
+  err "pacman is required but not found."
+  exit 1
+fi
 
 if [ "$(id -u)" -eq 0 ]; then
   SUDO=""
@@ -45,6 +43,14 @@ fi
 info "Installing packages from packages/arch.txt..."
 sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' packages/arch.txt \
   | xargs -r $SUDO pacman -Syu --needed --noconfirm
+
+for cmd in git stow; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    err "$cmd is still unavailable after package installation."
+    exit 1
+  fi
+done
+
 ok "Packages installed"
 
 # ── Back up conflicting paths ────────────────────────────────────────
@@ -144,6 +150,29 @@ if command -v nvim >/dev/null 2>&1; then
   info "Installing Neovim plugins..."
   if ! nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1; then
     warn "Neovim plugin sync failed. Run :Lazy sync inside nvim to retry."
+  fi
+fi
+
+# ── Optional system latency tuning ───────────────────────────────────
+if [ "${INSTALL_SYSTEM_TWEAKS:-0}" = "1" ]; then
+  if [ -f system/99-desktop-latency.conf ]; then
+    info "Installing system latency tuning..."
+    $SUDO install -Dm644 system/99-desktop-latency.conf /etc/sysctl.d/99-desktop-latency.conf
+    $SUDO sysctl --system >/dev/null
+    ok "System latency tuning installed"
+  else
+    warn "system/99-desktop-latency.conf not found; skipping."
+  fi
+fi
+
+# ── Optional Xorg keyboard settings ─────────────────────────────────
+if [ "${INSTALL_XORG_KEYBOARD:-0}" = "1" ]; then
+  if [ -f system/90-desktop-keyboard.conf ]; then
+    info "Installing Xorg keyboard settings..."
+    $SUDO install -Dm644 system/90-desktop-keyboard.conf /etc/X11/xorg.conf.d/90-desktop-keyboard.conf
+    ok "Xorg keyboard settings installed; reboot to load them."
+  else
+    warn "system/90-desktop-keyboard.conf not found; skipping."
   fi
 fi
 

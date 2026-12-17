@@ -4,8 +4,7 @@
 
 ## Requirements
 
-- `git`
-- `stow`
+- Arch Linux
 
 ## Install
 

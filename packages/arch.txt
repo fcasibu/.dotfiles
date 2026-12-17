@@ -21,6 +21,8 @@ mpv
 git
 stow
 imagemagick
+tree-sitter-cli
+mise
 
 # X11 / i3
 i3-wm
