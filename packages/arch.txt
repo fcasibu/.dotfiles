@@ -1,7 +1,6 @@
 # Shell and terminal
 fish
 tmux
-alacritty
 ghostty
 starship
 zoxide
@@ -26,9 +25,7 @@ mise
 
 # X11 / i3
 i3-wm
-i3status
 polybar
-dmenu
 rofi
 dex
 feh

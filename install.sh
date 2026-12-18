@@ -1,7 +1,5 @@
-#!/bin/sh
-set -eu
-
-# TODO(fcasibu): make use of yay
+#!/bin/bash
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
@@ -39,8 +37,76 @@ if [ ! -f packages/arch.txt ]; then
   exit 1
 fi
 
+# ── Check dotfile conflicts ──────────────────────────────────────────
+restow_home() {
+  stow "$@" --restow --no-folding --dir "$SCRIPT_DIR" --target "$HOME" home
+}
+
+check_stow() {
+  local output
+  if ! output="$(restow_home --simulate 2>&1)"; then
+    err "Stow could not link the dotfiles:"
+    printf '%s\n' "$output" >&2
+    return 1
+  fi
+}
+
+# Stow may not be installed yet. Inspect the package tree without moving
+# anything, and stop at links rather than scanning their destinations.
+scan_conflicts() {
+  local relative="$1" source target child
+  source="$SCRIPT_DIR/home/$relative"
+  target="$HOME/$relative"
+  if [[ -L "$target" ]]; then
+    if [[ "$(readlink -- "$target")" != /* &&
+          "$(realpath -e -- "$target" 2>/dev/null)" == "$(realpath -e -- "$source")" ]]; then
+      return 0
+    fi
+  elif [[ ! -e "$target" ]]; then
+    return 0
+  elif [[ -d "$source" && -d "$target" ]]; then
+    for child in "$source"/*; do
+      scan_conflicts "$relative/${child##*/}"
+    done
+    return 0
+  fi
+
+  warn "Conflicting path: $target"
+  if [[ -d "$target" ]]; then
+    manual_conflict=1
+  else
+    conflicts+=("$relative")
+  fi
+}
+
+check_conflicts() {
+  local source
+  conflicts=()
+  manual_conflict=0
+  shopt -s dotglob nullglob
+  for source in "$SCRIPT_DIR/home"/*; do
+    scan_conflicts "${source##*/}"
+  done
+  shopt -u dotglob nullglob
+
+  if (( manual_conflict )); then
+    err "Resolve the conflicting directories or directory symlinks before retrying."
+    return 1
+  fi
+  if (( ${#conflicts[@]} )) && [[ "${BACKUP_CONFLICTS:-0}" != 1 ]]; then
+    err "Move the conflicting paths or retry with BACKUP_CONFLICTS=1."
+    return 1
+  fi
+}
+
+info "Checking for dotfile conflicts..."
+check_conflicts
+if (( ${#conflicts[@]} == 0 )) && command -v stow >/dev/null 2>&1; then
+  check_stow
+fi
+
 # ── Packages ─────────────────────────────────────────────────────────
-info "Installing packages from packages/arch.txt..."
+info "Installing packages from packages/arch.txt (includes a full system upgrade)..."
 sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' packages/arch.txt \
   | xargs -r $SUDO pacman -Syu --needed --noconfirm
 
@@ -50,86 +116,43 @@ for cmd in git stow; do
     exit 1
   fi
 done
-
 ok "Packages installed"
 
-# ── Back up conflicting paths ────────────────────────────────────────
-backup_path() {
-  target="$1"
-  [ -e "$target" ] || [ -L "$target" ] || return 0
+# ── Link dotfiles ────────────────────────────────────────────────────
+rollback_backups() {
+  local relative saved target
+  for relative in "${moved[@]}"; do
+    saved="$backup_dir/$relative"
+    target="$HOME/$relative"
+    [[ -e "$saved" || -L "$saved" ]] || continue
+    if [[ -e "$target" || -L "$target" ]] || ! mv -T -- "$saved" "$target"; then
+      warn "Could not restore $target; the backup is at $saved"
+    fi
+  done
+}
 
-  case "$(readlink -f "$target" 2>/dev/null || true)" in
-    "$SCRIPT_DIR/home"|"$SCRIPT_DIR/home"/*) return 0 ;;
-  esac
-
-  if [ -d "$target" ] && [ ! -L "$target" ]; then
-    foreign=0
-    while IFS= read -r f; do
-      case "$(readlink -f "$f" 2>/dev/null || true)" in
-        "$SCRIPT_DIR/home"/*) ;;
-        *) foreign=1 ;;
-      esac
-    done <<EOF
-$(find "$target" ! -type d)
-EOF
-    [ "$foreign" -eq 1 ] || return 0
+link_dotfiles() (
+  check_conflicts
+  if (( ${#conflicts[@]} )); then
+    backup_dir="$(mktemp -d "$HOME/.dotfiles-backup.XXXXXXXX")"
+    moved=()
+    trap rollback_backups EXIT
+    trap 'exit 1' HUP INT TERM
+    info "Backing up conflicting paths under $backup_dir"
+    for relative in "${conflicts[@]}"; do
+      mkdir -p -- "$(dirname -- "$backup_dir/$relative")"
+      moved+=("$relative")
+      mv -T -- "$HOME/$relative" "$backup_dir/$relative"
+    done
   fi
 
-  backup="$target.bak.$(date +%Y%m%d%H%M%S)"
-  mv "$target" "$backup"
-  info "Backed up $target -> $backup"
-}
+  check_stow
+  info "Linking dotfiles with stow..."
+  restow_home
+  trap - EXIT
+)
 
-for target in \
-  "$HOME/.Xresources" \
-  "$HOME/.tmux.conf" \
-  "$HOME/.config/alacritty" \
-  "$HOME/.config/bat/config" \
-  "$HOME/.config/fish/config.fish" \
-  "$HOME/.config/fontconfig/fonts.conf" \
-  "$HOME/.config/git/config" \
-  "$HOME/.config/i3/config" \
-  "$HOME/.config/polybar" \
-  "$HOME/.config/lazygit" \
-  "$HOME/.config/rofi" \
-  "$HOME/.config/nvim" \
-  "$HOME/.config/starship.toml" \
-  "$HOME/.tmux/clipboard.conf" \
-  "$HOME/.local/share/wallpapers"
-do
-  backup_path "$target"
-done
-
-# ── Link dotfiles ────────────────────────────────────────────────────
-mkdir -p \
-  "$HOME/.config/alacritty" \
-  "$HOME/.config/bat" \
-  "$HOME/.config/fish" \
-  "$HOME/.config/fontconfig" \
-  "$HOME/.config/git" \
-  "$HOME/.config/i3" \
-  "$HOME/.config/polybar" \
-  "$HOME/.config/lazygit" \
-  "$HOME/.config/rofi" \
-  "$HOME/.config/nvim" \
-  "$HOME/.config/picom" \
-  "$HOME/.config/ghostty" \
-  "$HOME/.tmux" \
-  "$HOME/.local/share"
-
-restow_home() {
-  stow "$@" --restow --ignore='^\.zsh(env|rc)$' --dir "$SCRIPT_DIR" --target "$HOME" home
-}
-
-info "Checking for stow conflicts..."
-if ! stow_out="$(restow_home -n 2>&1)"; then
-  err "stow found conflicts. Move or remove the files below, then re-run:"
-  printf "%s\n" "$stow_out" >&2
-  exit 1
-fi
-
-info "Linking dotfiles with stow..."
-restow_home
+link_dotfiles
 ok "Dotfiles linked"
 
 # ── tmux plugins ─────────────────────────────────────────────────────
@@ -147,13 +170,13 @@ fi
 
 # ── Neovim plugins ───────────────────────────────────────────────────
 if command -v nvim >/dev/null 2>&1; then
-  info "Installing Neovim plugins..."
-  if ! nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1; then
-    warn "Neovim plugin sync failed. Run :Lazy sync inside nvim to retry."
+  info "Restoring Neovim plugins from lazy-lock.json..."
+  if ! nvim --headless "+Lazy! restore" +qa >/dev/null 2>&1; then
+    warn "Neovim plugin restore failed. Run :Lazy restore inside nvim to retry."
   fi
 fi
 
-# ── Optional system latency tuning ───────────────────────────────────
+# ── Optional system tweaks ──────────────────────────────────────────
 if [ "${INSTALL_SYSTEM_TWEAKS:-0}" = "1" ]; then
   if [ -f system/99-desktop-latency.conf ]; then
     info "Installing system latency tuning..."
@@ -163,10 +186,7 @@ if [ "${INSTALL_SYSTEM_TWEAKS:-0}" = "1" ]; then
   else
     warn "system/99-desktop-latency.conf not found; skipping."
   fi
-fi
 
-# ── Optional Xorg keyboard settings ─────────────────────────────────
-if [ "${INSTALL_XORG_KEYBOARD:-0}" = "1" ]; then
   if [ -f system/90-desktop-keyboard.conf ]; then
     info "Installing Xorg keyboard settings..."
     $SUDO install -Dm644 system/90-desktop-keyboard.conf /etc/X11/xorg.conf.d/90-desktop-keyboard.conf
